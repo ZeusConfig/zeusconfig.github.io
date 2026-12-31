@@ -176,25 +176,26 @@
   }
   .nav a.nav__join{color:var(--c-cyan)}
 
-  /* theme toggle */
+  /* theme toggle with walking stickman */
   .theme-toggle{
-    position:relative;display:inline-flex;align-items:center;justify-content:space-between;
-    width:70px;height:36px;flex:0 0 70px;padding:0 10px;
+    position:relative;display:inline-block;
+    width:96px;height:44px;flex:0 0 96px;padding:0;
     border-radius:var(--r-pill);border:1px solid var(--c-line-2);
-    background:var(--c-surface);color:var(--c-text);cursor:pointer;
+    background:var(--c-surface);cursor:pointer;overflow:hidden;
     transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease);
   }
-  .theme-toggle__sun,.theme-toggle__moon{font-size:.85rem;line-height:1;opacity:.65}
-  .theme-toggle__thumb{
-    position:absolute;top:50%;right:3px;transform:translateY(-50%);
-    width:28px;height:28px;border-radius:50%;
-    background:var(--c-text);color:var(--c-bg);
+  .theme-toggle__knob{
+    position:absolute;top:50%;left:6px;transform:translateY(-50%);
+    width:32px;height:32px;border-radius:50%;
     display:grid;place-items:center;
-    transition:right var(--dur) var(--ease),background var(--dur) var(--ease),color var(--dur) var(--ease);
+    background:var(--c-surface-2);color:#67d4ff;
+    transition:background var(--dur) var(--ease),color var(--dur) var(--ease);
   }
-  .theme-toggle__thumb::before{content:"☾";font-size:.95rem;line-height:1;font-weight:700}
-  [data-theme="light"] .theme-toggle__thumb{right:auto;left:3px}
-  [data-theme="light"] .theme-toggle__thumb::before{content:"☀"}
+  .theme-toggle__knob::before{content:"☾";font-size:1rem;line-height:1;font-weight:700}
+  [data-theme="light"] .theme-toggle{background:#eaefff;border-color:rgba(36,56,130,.20)}
+  [data-theme="light"] .theme-toggle__knob{background:#fff;color:#f59e0b;box-shadow:0 4px 12px rgba(30,50,120,.18)}
+  [data-theme="light"] .theme-toggle__knob::before{content:"☀"}
+  .theme-toggle__stage{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
   /* ── Buttons ───────────────────────────────────────────────── */
   .btn{
@@ -430,9 +431,8 @@
       <a class="nav__join" href="https://t.me/zeus_config1" target="_blank" rel="noopener">عضویت در کانال</a>
     </nav>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="حالت روشن و تاریک" aria-pressed="false">
-      <span class="theme-toggle__sun" aria-hidden="true">☀</span>
-      <span class="theme-toggle__moon" aria-hidden="true">☾</span>
-      <span class="theme-toggle__thumb" aria-hidden="true"></span>
+      <span class="theme-toggle__knob" aria-hidden="true"></span>
+      <canvas class="theme-toggle__stage" id="stage" aria-hidden="true"></canvas>
     </button>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز و بستن منو" aria-expanded="false" aria-controls="mainNav">☰</button>
   </div>
@@ -672,28 +672,118 @@
     });
   }
 
-  /* theme toggle (dark ⇄ light) with circular wipe */
+  /* theme toggle (dark ⇄ light) — stickman walks, falls in the hole, theme wipes */
   var themeBtn=document.getElementById('themeToggle');
   var rootEl=document.documentElement;
+  var stage=document.getElementById('stage');
+  var sctx=null, SW=0, SH=0, DPR=1, toggling=false, idleX=0, holeX=0, midY=0;
+
   function applyTheme(t){
     if(t==='light') rootEl.setAttribute('data-theme','light');
     else rootEl.removeAttribute('data-theme');
     if(themeBtn) themeBtn.setAttribute('aria-pressed', t==='light'?'true':'false');
     try{ localStorage.setItem('zc-theme', t); }catch(e){}
   }
+
+  function inkColors(){
+    var light=rootEl.getAttribute('data-theme')==='light';
+    return {
+      ink: light ? '#0c1226' : '#eef2ff',
+      hole: light ? 'rgba(12,18,38,.14)' : 'rgba(0,0,0,.9)',
+      rim: light ? 'rgba(12,18,38,.24)' : 'rgba(126,156,255,.4)'
+    };
+  }
+  function clearStage(){ if(sctx) sctx.clearRect(0,0,SW,SH); }
+  function drawHole(){
+    if(!sctx) return;
+    var c=inkColors();
+    sctx.beginPath();
+    sctx.ellipse(holeX,midY+6,8,3.4,0,0,Math.PI*2);
+    sctx.fillStyle=c.hole; sctx.fill();
+    sctx.lineWidth=1.2; sctx.strokeStyle=c.rim; sctx.stroke();
+  }
+  function drawStickman(x, dy, swing){
+    if(!sctx) return;
+    var c=inkColors(), y=midY-2+(dy||0);
+    sctx.save();
+    sctx.strokeStyle=c.ink; sctx.fillStyle=c.ink; sctx.lineWidth=1.6; sctx.lineCap='round';
+    sctx.beginPath(); sctx.arc(x,y-8,3.2,0,Math.PI*2); sctx.fill();
+    sctx.beginPath(); sctx.moveTo(x,y-5); sctx.lineTo(x,y+2); sctx.stroke();
+    sctx.beginPath(); sctx.moveTo(x-4,y-2); sctx.lineTo(x,y-3.5); sctx.lineTo(x+4,y-2); sctx.stroke();
+    var s=swing||0;
+    sctx.beginPath(); sctx.moveTo(x,y+2); sctx.lineTo(x-3.2+s,y+8); sctx.stroke();
+    sctx.beginPath(); sctx.moveTo(x,y+2); sctx.lineTo(x+3.2-s,y+8); sctx.stroke();
+    sctx.restore();
+  }
+  function drawIdle(){
+    clearStage(); drawHole(); drawStickman(idleX,0,0);
+  }
+  function drawFrame(x,dy,swing,sy){
+    clearStage(); drawHole();
+    if(sctx){
+      sctx.save();
+      if(sy!==1){
+        sctx.translate(holeX,midY+4); sctx.scale(1,sy); sctx.translate(-holeX,-(midY+4));
+      }
+      drawStickman(x,dy,swing);
+      sctx.restore();
+    }
+  }
+  function setupStage(){
+    if(!stage) return;
+    var r=stage.getBoundingClientRect();
+    if(!r.width || !r.height) return;
+    DPR=window.devicePixelRatio||1;
+    SW=r.width; SH=r.height;
+    stage.width=Math.round(SW*DPR);
+    stage.height=Math.round(SH*DPR);
+    sctx=stage.getContext('2d');
+    sctx.setTransform(DPR,0,0,DPR,0,0);
+    idleX=SW*0.56; holeX=SW-20; midY=SH/2;
+    drawIdle();
+  }
+  function switchTheme(next){
+    var r=themeBtn.getBoundingClientRect();
+    rootEl.style.setProperty('--wx',(r.left+r.width/2)+'px');
+    rootEl.style.setProperty('--wy',(r.top+r.height/2)+'px');
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(document.startViewTransition && !reduced){
+      document.startViewTransition(function(){ applyTheme(next); });
+    }else{
+      applyTheme(next);
+    }
+    setTimeout(drawIdle,650);
+  }
   if(themeBtn){
     themeBtn.setAttribute('aria-pressed', rootEl.getAttribute('data-theme')==='light'?'true':'false');
+    setupStage();
+    window.addEventListener('resize',setupStage);
+    window.addEventListener('load',setupStage);
     themeBtn.addEventListener('click',function(){
+      if(toggling) return;
       var next = rootEl.getAttribute('data-theme')==='light' ? 'dark' : 'light';
-      var r=themeBtn.getBoundingClientRect();
-      rootEl.style.setProperty('--wx',(r.left+r.width/2)+'px');
-      rootEl.style.setProperty('--wy',(r.top+r.height/2)+'px');
       var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if(document.startViewTransition && !reduced){
-        document.startViewTransition(function(){ applyTheme(next); });
-      }else{
-        applyTheme(next);
+      if(reduced || !sctx){ switchTheme(next); return; }
+      toggling=true;
+      var t0=performance.now(), walkDur=400, fallDur=240;
+      function step(now){
+        var t=now-t0;
+        if(t<walkDur){
+          var k=t/walkDur;
+          var x=idleX+(holeX-idleX)*k;
+          var swing=Math.sin(t/45)*2.4;
+          drawFrame(x,0,swing,1);
+          requestAnimationFrame(step);
+        }else if(t<walkDur+fallDur){
+          var k2=(t-walkDur)/fallDur;
+          drawFrame(holeX,k2*6,0,Math.max(0.05,1-k2));
+          requestAnimationFrame(step);
+        }else{
+          toggling=false;
+          switchTheme(next);
+        }
       }
+      requestAnimationFrame(step);
     });
   }
 
