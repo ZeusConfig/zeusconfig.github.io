@@ -442,6 +442,38 @@
   html:not([data-theme="light"]) .theme-toggle{background:linear-gradient(180deg,#1b2132,#141926);border-color:transparent;box-shadow:8px 8px 18px rgba(0,0,0,.55),-8px -8px 18px rgba(255,255,255,.045)}
   html:not([data-theme="light"]) .theme-toggle__knob{background:linear-gradient(180deg,#242c44,#1a2032);color:#67d4ff;box-shadow:0 6px 14px rgba(0,0,0,.5),-2px -2px 8px rgba(255,255,255,.06)}
   html:not([data-theme="light"]) .footer{border-top-color:transparent;box-shadow:0 -8px 24px rgba(0,0,0,.3)}
+
+  /* ── Floating sidebar drawer ───────────────────────────────── */
+  .drawer{position:fixed;inset:0;z-index:60;display:none}
+  .drawer.is-open{display:block}
+  @media (min-width:768px){.drawer{display:none !important}}
+  .drawer__scrim{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:rgba(4,6,14,.55);opacity:0;transition:opacity .25s var(--ease)}
+  .drawer.is-open .drawer__scrim{opacity:1}
+  .drawer__panel{
+    position:absolute;top:70px;left:10px;width:min(302px,calc(100vw - 20px));
+    max-height:calc(100vh - 90px);overflow:auto;
+    padding:16px 12px 12px;border-radius:26px;
+    background:var(--c-surface);border:1px solid var(--c-line);box-shadow:var(--shadow-2);
+    opacity:0;transform:translateY(-10px) scale(.96);transform-origin:top left;
+    transition:transform .26s var(--ease),opacity .22s var(--ease);
+  }
+  .drawer.is-open .drawer__panel{opacity:1;transform:none}
+  .drawer__head{display:flex;align-items:center;gap:12px;padding:4px 8px 14px;margin-bottom:6px;border-bottom:1px solid var(--c-line)}
+  .drawer__logo{width:46px;height:46px;flex:0 0 46px;border-radius:50%;padding:2px;
+    background:conic-gradient(from 180deg,var(--c-blue),var(--c-violet),var(--c-cyan),var(--c-blue));
+    box-shadow:0 0 22px rgba(91,140,255,.45)}
+  .drawer__logo img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--c-bg)}
+  .drawer__name{font-weight:900;font-size:1.05rem}
+  .drawer__nav{display:grid;gap:4px}
+  .drawer__item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;
+    font-size:.95rem;font-weight:700;color:var(--c-text-2);
+    transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+  .drawer__item svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .drawer__item:hover{background:rgba(255,255,255,.05);color:var(--c-text);transform:translateX(-2px)}
+  .drawer__foot{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--c-line)}
+  .drawer__foot .btn{width:100%}
+  [data-theme="light"] .drawer__scrim{background:rgba(120,110,180,.25)}
+  [data-theme="light"] .drawer__item:hover{background:rgba(120,100,255,.10)}
 </style>
 </head>
 <body>
@@ -474,6 +506,27 @@
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز و بستن منو" aria-expanded="false" aria-controls="mainNav">☰</button>
   </div>
 </header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer__scrim" id="drawerScrim" type="button" aria-label="بستن منو" tabindex="-1"></button>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="منوی سایت">
+    <div class="drawer__head">
+      <span class="drawer__logo"><img src="logo.jpg" alt="Zeus Config"></span>
+      <span class="drawer__name">Zₑᵤₛ <span class="grad">Cₒₙfᵢg</span></span>
+    </div>
+    <nav class="drawer__nav" aria-label="بخش‌های سایت">
+      <a class="drawer__item" href="#features"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>چرا زئوس؟</span></a>
+      <a class="drawer__item" href="#plans"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><span>سرویس اختصاصی</span></a>
+      <a class="drawer__item" href="#apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>دانلود برنامه‌ها</span></a>
+      <a class="drawer__item" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span>آموزش اتصال</span></a>
+      <a class="drawer__item" href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>سوالات</span></a>
+    </nav>
+    <div class="drawer__foot">
+      <a class="btn btn--primary btn--sm" href="https://t.me/zeus_config1" target="_blank" rel="noopener">🩷 عضویت در کانال</a>
+      <a class="btn btn--ghost btn--sm" href="https://t.me/ZeusConfigShop_bot" target="_blank" rel="noopener">👨🏻‍💻 پشتیبانی</a>
+    </div>
+  </aside>
+</div>
 
 <main id="main">
   <section class="hero" id="top" aria-label="معرفی">
@@ -692,20 +745,27 @@
   onScroll();
 
   var menuToggle=document.getElementById('menuToggle');
-  var mainNav=document.getElementById('mainNav');
-  if(menuToggle && mainNav){
-    function setMenu(open){
-      header.classList.toggle('is-open',open);
+  var drawer=document.getElementById('drawer');
+  var scrim=document.getElementById('drawerScrim');
+  if(menuToggle && drawer){
+    var setMenu=function(open){
+      drawer.classList.toggle('is-open',open);
+      drawer.setAttribute('aria-hidden',open?'false':'true');
       menuToggle.setAttribute('aria-expanded',open?'true':'false');
-    }
+      document.body.style.overflow=open?'hidden':'';
+    };
     menuToggle.addEventListener('click',function(){
-      setMenu(!header.classList.contains('is-open'));
+      setMenu(!drawer.classList.contains('is-open'));
     });
-    mainNav.addEventListener('click',function(e){
-      if(e.target && e.target.tagName==='A') setMenu(false);
+    if(scrim) scrim.addEventListener('click',function(){ setMenu(false); });
+    drawer.addEventListener('click',function(e){
+      if(e.target && e.target.closest && e.target.closest('a')) setMenu(false);
     });
     document.addEventListener('keydown',function(e){
       if(e.key==='Escape') setMenu(false);
+    });
+    window.addEventListener('resize',function(){
+      if(window.innerWidth>=768) setMenu(false);
     });
   }
 
