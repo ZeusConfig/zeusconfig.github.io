@@ -32,6 +32,10 @@
 
 <header class="header" id="header">
   <div class="container header__inner">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="حالت روشن و تاریک" aria-pressed="false">
+      <span class="theme-toggle__knob" aria-hidden="true"></span>
+      <canvas class="theme-toggle__stage" id="stage" aria-hidden="true"></canvas>
+    </button>
     <a class="brand" href="#" aria-label="Zₑᵤₛ Cₒₙfᵢg">
       <span>Zₑᵤₛ <span class="grad">Cₒₙfᵢg</span></span>
     </a>
@@ -126,12 +130,6 @@
   <section class="hero" id="top" aria-label="معرفی">
     <canvas class="hero__canvas" id="fx" aria-hidden="true"></canvas>
     <div class="container hero__inner">
-      <div class="hero__toggle">
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="حالت روشن و تاریک" aria-pressed="false">
-          <span class="theme-toggle__knob" aria-hidden="true"></span>
-          <canvas class="theme-toggle__stage" id="stage" aria-hidden="true"></canvas>
-        </button>
-      </div>
       <span class="badge"><span class="badge__dot"></span> کانفیگ‌های تازه، هر روز</span>
       <h1 class="hero__title">اینترنت آزاد، <span class="grad">بدون قطعی</span> <span class="bolt">⚡</span></h1>
       <p class="hero__lead">کانفیگ و پروکسی‌های تازه و تست‌شده، هر روز توی کانال زئوس — برای شروع، رایگان. لینک رو کپی کن، توی برنامه‌ت اضافه کن، وصل شو.</p>

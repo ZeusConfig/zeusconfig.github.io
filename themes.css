@@ -146,11 +146,12 @@
   [data-theme="light"] .rail__btn:hover{background:rgba(120,100,255,.10)}
   [data-theme="light"] .panel__link,[data-theme="light"] .panel__list li{background:rgba(120,100,255,.07)}
 
-  /* header centering on phones (brand centered, hamburger left) */
+  /* header layout on phones: toggle right, brand centered, hamburger left */
   @media (max-width:767px){
-    .header__inner{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:0}
+    .header__inner{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;gap:0}
+    .theme-toggle{grid-column:1;grid-row:1;justify-self:start}
     .brand{grid-column:2;grid-row:1;justify-self:center}
-    .menu-toggle{grid-column:3;grid-row:1;justify-self:center}
+    .menu-toggle{grid-column:3;grid-row:1;justify-self:end}
   }
 
   /* theme toggle sits at the top of the hero */
