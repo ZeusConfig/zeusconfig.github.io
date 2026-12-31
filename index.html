@@ -189,8 +189,9 @@
     width:32px;height:32px;border-radius:50%;
     display:grid;place-items:center;
     background:var(--c-surface-2);color:#67d4ff;
-    transition:background var(--dur) var(--ease),color var(--dur) var(--ease);
+    transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform .18s var(--ease);
   }
+  .theme-toggle__knob.is-press{transform:translateY(-50%) scale(.82)}
   .theme-toggle__knob::before{content:"☾";font-size:1rem;line-height:1;font-weight:700}
   [data-theme="light"] .theme-toggle{background:#eaefff;border-color:rgba(36,56,130,.20)}
   [data-theme="light"] .theme-toggle__knob{background:#fff;color:#f59e0b;box-shadow:0 4px 12px rgba(30,50,120,.18)}
@@ -738,7 +739,7 @@
     stage.height=Math.round(SH*DPR);
     sctx=stage.getContext('2d');
     sctx.setTransform(DPR,0,0,DPR,0,0);
-    idleX=SW*0.34; holeX=SW-20; midY=SH/2;
+    idleX=SW*0.5; holeX=SW-20; midY=SH/2;
     drawIdle();
   }
   function switchTheme(next){
@@ -760,30 +761,73 @@
     window.addEventListener('load',setupStage);
     themeBtn.addEventListener('click',function(){
       if(toggling) return;
-      var next = rootEl.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+      var isLight = rootEl.getAttribute('data-theme')==='light';
+      var next = isLight ? 'dark' : 'light';
       var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduced || !sctx){ switchTheme(next); return; }
       toggling=true;
-      var t0=performance.now(), rise=320, walk=480;
-      function step(now){
-        var t=now-t0;
-        if(t<rise){
-          var k=t/rise;
-          drawFrame(holeX,0,0,0.15+0.85*k);
-          requestAnimationFrame(step);
-        }else if(t<rise+walk){
-          var k2=(t-rise)/walk;
-          var x=holeX+(idleX-holeX)*k2;
-          var sc=1;
-          if(k2>0.62) sc=Math.max(0.15,1-0.85*((k2-0.62)/0.38));
-          drawFrame(x,0,Math.sin(t/35)*2.6,sc);
-          requestAnimationFrame(step);
-        }else{
-          toggling=false;
-          switchTheme(next);
-        }
+
+      var knob=themeBtn.querySelector('.theme-toggle__knob');
+      if(knob){
+        knob.classList.add('is-press');
+        setTimeout(function(){ knob.classList.remove('is-press'); }, 200);
       }
-      requestAnimationFrame(step);
+
+      var t0=performance.now(), PRESS=170;
+
+      if(isLight){
+        /* light -> dark: guy appears beside the sun, walks to the hole, jumps in */
+        var SP=200, WK=430, JP=380;
+        function step1(now){
+          var t=now-t0;
+          if(t<PRESS){ requestAnimationFrame(step1); return; }
+          var u=t-PRESS;
+          if(u<SP){
+            drawFrame(idleX,0,0,0.2+0.8*(u/SP));
+            requestAnimationFrame(step1);
+          }else if(u<SP+WK){
+            var k=(u-SP)/WK;
+            drawFrame(idleX+(holeX-idleX)*k,0,Math.sin(t/35)*2.6,1);
+            requestAnimationFrame(step1);
+          }else if(u<SP+WK+JP){
+            var jt=(u-SP-WK)/JP, dy, sc=1;
+            if(jt<0.45){ dy=-14*(jt/0.45); }
+            else { var f=(jt-0.45)/0.55; dy=-14+16*f; sc=Math.max(0.05,1-f); }
+            drawFrame(holeX,dy,0,sc);
+            requestAnimationFrame(step1);
+          }else{
+            toggling=false;
+            switchTheme(next);
+          }
+        }
+        requestAnimationFrame(step1);
+      }else{
+        /* dark -> light: guy jumps out of the hole, walks to the moon, arrives -> sun */
+        var JO=380, WK2=430, ARR=120;
+        function step2(now){
+          var t=now-t0;
+          if(t<PRESS){ requestAnimationFrame(step2); return; }
+          var u=t-PRESS;
+          if(u<JO){
+            var jt=u/JO, dy, sc;
+            if(jt<0.55){ var f=jt/0.55; sc=Math.max(0.05,0.2+0.8*f); dy=4-18*f; }
+            else { var g=(jt-0.55)/0.45; dy=-14+14*g; sc=1; }
+            drawFrame(holeX,dy,0,sc);
+            requestAnimationFrame(step2);
+          }else if(u<JO+WK2){
+            var k2=(u-JO)/WK2;
+            drawFrame(holeX+(idleX-holeX)*k2,0,Math.sin(t/35)*2.6,1);
+            requestAnimationFrame(step2);
+          }else if(u<JO+WK2+ARR){
+            drawFrame(idleX,0,0,1);
+            requestAnimationFrame(step2);
+          }else{
+            toggling=false;
+            switchTheme(next);
+          }
+        }
+        requestAnimationFrame(step2);
+      }
     });
   }
 
