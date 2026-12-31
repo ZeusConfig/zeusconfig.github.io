@@ -13,6 +13,11 @@
 <link rel="icon" href="logo.jpg">
 <link rel="apple-touch-icon" href="logo.jpg">
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script>
+(function(){
+  try{ if(localStorage.getItem('zc-theme')==='light') document.documentElement.setAttribute('data-theme','light'); }catch(e){}
+})();
+</script>
 <style>
   /* ── Design tokens ─────────────────────────────────────────── */
   :root{
@@ -90,6 +95,7 @@
   .skip:focus{top:var(--s-4)}
 
   .container{width:min(1120px,100% - var(--s-5)*2);margin-inline:auto}
+  section[id]{scroll-margin-top:88px}
   .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
   /* 12-column grid */
@@ -139,12 +145,56 @@
   .brand{display:inline-flex;align-items:center;gap:var(--s-3);font-weight:800;font-size:var(--t-4)}
   .brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;
     box-shadow:0 0 0 2px rgba(126,156,255,.35),0 0 22px rgba(91,140,255,.5)}
-  .nav{display:none;align-items:center;gap:var(--s-1)}
-  @media (min-width:1024px){.nav{display:flex}}
+  .nav{
+    display:none;position:absolute;top:100%;right:0;left:0;
+    flex-direction:column;align-items:stretch;gap:var(--s-1);
+    padding:var(--s-3) var(--s-4) var(--s-4);
+    background:rgba(4,5,11,.97);border-bottom:1px solid var(--c-line);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  }
+  .header.is-open .nav{display:flex}
   .nav a{color:var(--c-text-2);font-size:var(--t-2);font-weight:600;
-    padding:var(--s-2) var(--s-4);border-radius:var(--r-pill);
+    padding:var(--s-3) var(--s-4);border-radius:var(--r-1);
     transition:color var(--dur) var(--ease),background var(--dur) var(--ease)}
   .nav a:hover{color:var(--c-text);background:rgba(255,255,255,.05)}
+  .menu-toggle{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;flex:0 0 44px;border-radius:var(--r-1);
+    border:1px solid var(--c-line-2);background:rgba(255,255,255,.04);
+    color:var(--c-text);font-size:1.2rem;line-height:1;cursor:pointer;
+    transition:background var(--dur) var(--ease);
+  }
+  .menu-toggle:hover{background:rgba(255,255,255,.09)}
+  @media (max-width:639px){.header__cta{display:none}}
+  @media (min-width:768px){
+    .menu-toggle{display:none}
+    .nav{
+      display:flex;position:static;flex-direction:row;align-items:center;
+      gap:var(--s-1);padding:0;background:none;border:0;backdrop-filter:none;
+    }
+    .nav a{padding:var(--s-2) var(--s-4);border-radius:var(--r-pill)}
+  }
+  .nav a.nav__join{color:var(--c-cyan)}
+
+  /* theme toggle */
+  .theme-toggle{
+    position:relative;display:inline-flex;align-items:center;justify-content:space-between;
+    width:70px;height:36px;flex:0 0 70px;padding:0 10px;
+    border-radius:var(--r-pill);border:1px solid var(--c-line-2);
+    background:var(--c-surface);color:var(--c-text);cursor:pointer;
+    transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease);
+  }
+  .theme-toggle__sun,.theme-toggle__moon{font-size:.85rem;line-height:1;opacity:.65}
+  .theme-toggle__thumb{
+    position:absolute;top:50%;right:3px;transform:translateY(-50%);
+    width:28px;height:28px;border-radius:50%;
+    background:var(--c-text);color:var(--c-bg);
+    display:grid;place-items:center;
+    transition:right var(--dur) var(--ease),background var(--dur) var(--ease),color var(--dur) var(--ease);
+  }
+  .theme-toggle__thumb::before{content:"☾";font-size:.95rem;line-height:1;font-weight:700}
+  [data-theme="light"] .theme-toggle__thumb{right:auto;left:3px}
+  [data-theme="light"] .theme-toggle__thumb::before{content:"☀"}
 
   /* ── Buttons ───────────────────────────────────────────────── */
   .btn{
@@ -298,6 +348,62 @@
     *{animation:none!important;transition:none!important}
     .reveal{opacity:1;transform:none}
   }
+
+  /* theme wipe (View Transitions) */
+  ::view-transition-old(root),
+  ::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:theme-wipe .62s cubic-bezier(.4,0,.2,1) both}
+  @keyframes theme-wipe{
+    from{clip-path:circle(0 at var(--wx,50%) var(--wy,50%))}
+    to{clip-path:circle(150% at var(--wx,50%) var(--wy,50%))}
+  }
+
+  /* ── Light theme ───────────────────────────────────────────── */
+  [data-theme="light"]{
+    color-scheme: light;
+    --c-bg:#f5f7ff;
+    --c-surface:#ffffff;
+    --c-surface-2:#e9edfb;
+    --c-line:rgba(36,56,130,.16);
+    --c-line-2:rgba(36,56,130,.34);
+    --c-text:#0c1226;
+    --c-text-2:#3a4666;
+    --c-text-3:#5a678a;
+    --c-blue:#2f5bff;
+    --c-violet:#6d4df0;
+    --c-cyan:#0a7f96;
+    --grad:linear-gradient(120deg,#2f5bff,#6d4df0 55%,#0a7f96);
+    --shadow-1:0 2px 6px rgba(20,30,69,.08), 0 10px 30px rgba(30,50,120,.10);
+    --shadow-2:0 24px 60px rgba(30,50,120,.16);
+    --shadow-cta:0 12px 30px rgba(47,91,255,.30);
+  }
+  [data-theme="light"] .bg{background:
+    radial-gradient(900px 520px at 82% -12%,rgba(91,140,255,.18),transparent 62%),
+    radial-gradient(820px 620px at 8% 18%,rgba(167,139,250,.16),transparent 60%),
+    radial-gradient(720px 520px at 50% 112%,rgba(34,211,238,.14),transparent 62%),
+    var(--c-bg);}
+  [data-theme="light"] .bg__grid{opacity:.5;background-image:linear-gradient(rgba(13,18,38,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(13,18,38,.06) 1px,transparent 1px)}
+  [data-theme="light"] .bg__orb{opacity:.25}
+  [data-theme="light"] .header{background:rgba(245,247,255,.72)}
+  [data-theme="light"] .header.is-scrolled{background:rgba(245,247,255,.92)}
+  @media (max-width:767px){
+    [data-theme="light"] .nav{background:rgba(247,249,255,.98)}
+  }
+  [data-theme="light"] .nav a:hover{background:rgba(13,18,38,.06)}
+  [data-theme="light"] .menu-toggle{background:#fff}
+  [data-theme="light"] .menu-toggle:hover{background:#eef1fb}
+  [data-theme="light"] .badge{color:#2c3f7a}
+  [data-theme="light"] .tag{color:#3a4a7a;background:#fff}
+  [data-theme="light"] .btn--ghost{background:rgba(13,18,38,.03)}
+  [data-theme="light"] .btn--ghost:hover{background:rgba(13,18,38,.07)}
+  [data-theme="light"] .btn--primary{color:#fff}
+  [data-theme="light"] .card,[data-theme="light"] .store{background:#fff}
+  [data-theme="light"] .app{background:rgba(13,18,38,.035);border-color:rgba(13,18,38,.09)}
+  [data-theme="light"] .app:hover{background:rgba(91,140,255,.10)}
+  [data-theme="light"] .step{background:#fff}
+  [data-theme="light"] .faq details{background:#fff}
+  [data-theme="light"] .cta p{color:#3a4666}
+  [data-theme="light"] .hero__canvas{opacity:.5}
 </style>
 </head>
 <body>
@@ -315,13 +421,20 @@
       <img src="logo.jpg" alt="Zeus Config">
       <span>Zₑᵤₛ <span class="grad">Cₒₙfᵢg</span></span>
     </a>
-    <nav class="nav" aria-label="منوی اصلی">
+    <nav class="nav" id="mainNav" aria-label="منوی اصلی">
       <a href="#features">چرا زئوس؟</a>
+      <a href="#plans">سرویس اختصاصی</a>
       <a href="#apps">دانلود برنامه‌ها</a>
       <a href="#start">آموزش اتصال</a>
       <a href="#faq">سوالات</a>
+      <a class="nav__join" href="https://t.me/zeus_config1" target="_blank" rel="noopener">عضویت در کانال</a>
     </nav>
-    <a class="btn btn--primary btn--sm" href="https://t.me/zeus_config1" target="_blank" rel="noopener">عضویت در کانال</a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="حالت روشن و تاریک" aria-pressed="false">
+      <span class="theme-toggle__sun" aria-hidden="true">☀</span>
+      <span class="theme-toggle__moon" aria-hidden="true">☾</span>
+      <span class="theme-toggle__thumb" aria-hidden="true"></span>
+    </button>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز و بستن منو" aria-expanded="false" aria-controls="mainNav">☰</button>
   </div>
 </header>
 
@@ -368,6 +481,18 @@
           <h3 class="card__title">پشتیبانی سریع</h3>
           <p class="card__text">یه سوال داشتی یا وصل نشدی؟ ربات پشتیبانی همون‌جا جوابت رو می‌ده.</p>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="plans" aria-labelledby="plans-title">
+    <div class="container">
+      <div class="cta reveal">
+        <h2 id="plans-title">سرویس <span class="grad">اختصاصی</span>، به‌زودی ⚡</h2>
+        <p>پلن‌های اختصاصی، پایدارتر و سریع‌تر — به‌زودی از طریق کانال و ربات پشتیبانی اعلام می‌شه.</p>
+        <div class="hero__actions">
+          <a class="btn btn--ghost" href="https://t.me/ZeusConfigShop_bot" target="_blank" rel="noopener">👨🏻‍💻 سوال دارم</a>
+        </div>
       </div>
     </div>
   </section>
@@ -528,6 +653,49 @@
   }
   window.addEventListener('scroll',onScroll,{passive:true});
   onScroll();
+
+  var menuToggle=document.getElementById('menuToggle');
+  var mainNav=document.getElementById('mainNav');
+  if(menuToggle && mainNav){
+    function setMenu(open){
+      header.classList.toggle('is-open',open);
+      menuToggle.setAttribute('aria-expanded',open?'true':'false');
+    }
+    menuToggle.addEventListener('click',function(){
+      setMenu(!header.classList.contains('is-open'));
+    });
+    mainNav.addEventListener('click',function(e){
+      if(e.target && e.target.tagName==='A') setMenu(false);
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape') setMenu(false);
+    });
+  }
+
+  /* theme toggle (dark ⇄ light) with circular wipe */
+  var themeBtn=document.getElementById('themeToggle');
+  var rootEl=document.documentElement;
+  function applyTheme(t){
+    if(t==='light') rootEl.setAttribute('data-theme','light');
+    else rootEl.removeAttribute('data-theme');
+    if(themeBtn) themeBtn.setAttribute('aria-pressed', t==='light'?'true':'false');
+    try{ localStorage.setItem('zc-theme', t); }catch(e){}
+  }
+  if(themeBtn){
+    themeBtn.setAttribute('aria-pressed', rootEl.getAttribute('data-theme')==='light'?'true':'false');
+    themeBtn.addEventListener('click',function(){
+      var next = rootEl.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+      var r=themeBtn.getBoundingClientRect();
+      rootEl.style.setProperty('--wx',(r.left+r.width/2)+'px');
+      rootEl.style.setProperty('--wy',(r.top+r.height/2)+'px');
+      var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(document.startViewTransition && !reduced){
+        document.startViewTransition(function(){ applyTheme(next); });
+      }else{
+        applyTheme(next);
+      }
+    });
+  }
 
   var items=document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
