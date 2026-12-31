@@ -688,9 +688,9 @@
   function inkColors(){
     var light=rootEl.getAttribute('data-theme')==='light';
     return {
-      ink: light ? '#0c1226' : '#eef2ff',
-      hole: light ? 'rgba(12,18,38,.14)' : 'rgba(0,0,0,.9)',
-      rim: light ? 'rgba(12,18,38,.24)' : 'rgba(126,156,255,.4)'
+      ink: light ? '#0c1226' : '#f4f7ff',
+      hole: '#0b0d15',
+      rim: light ? 'rgba(36,56,130,.30)' : 'rgba(126,156,255,.30)'
     };
   }
   function clearStage(){ if(sctx) sctx.clearRect(0,0,SW,SH); }
@@ -716,15 +716,14 @@
     sctx.restore();
   }
   function drawIdle(){
-    clearStage(); drawHole(); drawStickman(idleX,0,0);
+    clearStage(); drawHole();
   }
-  function drawFrame(x,dy,swing,sy){
+  function drawFrame(x,dy,swing,s){
     clearStage(); drawHole();
     if(sctx){
+      var sc=(s==null?1:s);
       sctx.save();
-      if(sy!==1){
-        sctx.translate(holeX,midY+4); sctx.scale(1,sy); sctx.translate(-holeX,-(midY+4));
-      }
+      sctx.translate(x,midY+6); sctx.scale(sc,sc); sctx.translate(-x,-(midY+6));
       drawStickman(x,dy,swing);
       sctx.restore();
     }
@@ -739,7 +738,7 @@
     stage.height=Math.round(SH*DPR);
     sctx=stage.getContext('2d');
     sctx.setTransform(DPR,0,0,DPR,0,0);
-    idleX=SW*0.56; holeX=SW-20; midY=SH/2;
+    idleX=SW*0.34; holeX=SW-20; midY=SH/2;
     drawIdle();
   }
   function switchTheme(next){
@@ -765,18 +764,19 @@
       var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduced || !sctx){ switchTheme(next); return; }
       toggling=true;
-      var t0=performance.now(), walkDur=400, fallDur=240;
+      var t0=performance.now(), rise=320, walk=480;
       function step(now){
         var t=now-t0;
-        if(t<walkDur){
-          var k=t/walkDur;
-          var x=idleX+(holeX-idleX)*k;
-          var swing=Math.sin(t/45)*2.4;
-          drawFrame(x,0,swing,1);
+        if(t<rise){
+          var k=t/rise;
+          drawFrame(holeX,0,0,0.15+0.85*k);
           requestAnimationFrame(step);
-        }else if(t<walkDur+fallDur){
-          var k2=(t-walkDur)/fallDur;
-          drawFrame(holeX,k2*6,0,Math.max(0.05,1-k2));
+        }else if(t<rise+walk){
+          var k2=(t-rise)/walk;
+          var x=holeX+(idleX-holeX)*k2;
+          var sc=1;
+          if(k2>0.62) sc=Math.max(0.15,1-0.85*((k2-0.62)/0.38));
+          drawFrame(x,0,Math.sin(t/35)*2.6,sc);
           requestAnimationFrame(step);
         }else{
           toggling=false;
